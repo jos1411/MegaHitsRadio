@@ -4,6 +4,8 @@ import { readSafeArtwork } from "@/lib/proxy-response";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const genericArtwork = /^\/static\/vite_dist\/assets\/generic_song-[a-z0-9_-]+\.(?:jpe?g|png|webp|gif)$/i;
+
 /**
  * Proxies AzuraCast album art server-side so the browser never loads an
  * http:// image from an https:// page (mixed content). Restricted to the
@@ -18,6 +20,11 @@ export async function GET(request: Request): Promise<Response> {
   const target = trustedTarget(raw, "art");
   if (!target) {
     return new Response("Forbidden", { status: 403 });
+  }
+
+  // AzuraCast's stock image is not a cover; let the player show its branded fallback.
+  if (genericArtwork.test(target.pathname)) {
+    return new Response("Artwork unavailable", { status: 404 });
   }
 
   try {
@@ -35,6 +42,9 @@ export async function GET(request: Request): Promise<Response> {
         await upstream.body?.cancel();
         const next = location ? trustedTarget(new URL(location, target).toString(), "art") : null;
         if (!next) return new Response("Artwork unavailable", { status: 502 });
+        if (genericArtwork.test(next.pathname)) {
+          return new Response("Artwork unavailable", { status: 404 });
+        }
         upstream = await fetch(next.toString(), options);
       }
     } finally {
