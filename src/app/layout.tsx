@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="es" className="dark">
       <head>
         <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" href="/icons/icon-192.png" />
+        <link rel="icon" type="image/webp" href="/icons/megahits-logo.webp" />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
         <SiteShell>{children}</SiteShell>

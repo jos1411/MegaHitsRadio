@@ -21,6 +21,7 @@ interface NowPlayingProps {
 
 export function NowPlaying({ data, status }: NowPlayingProps) {
   const [elapsed, setElapsed] = useState(0);
+  const [failedArtwork, setFailedArtwork] = useState<string | null>(null);
 
   const trackKey = data ? `${data.track.title}\u0000${data.track.artist}` : null;
 
@@ -56,35 +57,28 @@ export function NowPlaying({ data, status }: NowPlayingProps) {
   }
 
   const offline = status === "offline" || status === "reconnecting";
+  const artwork = data.track.artwork;
+  const hasArtwork = Boolean(artwork && artwork !== failedArtwork);
 
   return (
     <section
       aria-label="Ahora en MegaHitsRadio"
       className="flex min-h-24 items-center gap-4 rounded-xl border border-white/5 bg-surface p-4 shadow-chip"
     >
-      {data.track.artwork ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={data.track.artwork}
-          alt=""
-          className="h-16 w-16 shrink-0 rounded-lg object-cover"
-        />
-      ) : (
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-background text-muted">
-          <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="h-8 w-8"
-            aria-hidden="true"
-          >
-            <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
-          </svg>
-        </div>
-      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={hasArtwork ? artwork : "/icons/megahits-logo.webp"}
+        alt={hasArtwork ? `Carátula de ${data.track.title}` : "Carátula no disponible"}
+        onError={hasArtwork ? () => setFailedArtwork(artwork) : undefined}
+        width={80}
+        height={80}
+        className="h-16 w-16 shrink-0 rounded-lg object-cover sm:h-20 sm:w-20"
+      />
 
       <div className="min-w-0 flex-1">
-        <p className="truncate text-lg font-semibold">{data.track.title}</p>
-        <p className="truncate text-sm text-muted">{data.track.artist}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">Sonando ahora</p>
+        <p className="break-words text-lg font-semibold">{data.track.title}</p>
+        {data.track.artist && <p className="break-words text-sm text-muted">{data.track.artist}</p>}
         <p className="mt-1 text-xs tabular-nums text-muted">
           {formatTime(elapsed)} / {formatTime(data.duration)}
         </p>
