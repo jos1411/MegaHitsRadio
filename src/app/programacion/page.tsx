@@ -9,7 +9,7 @@ export default function ProgramacionPage() {
     <section className="py-10">
       <h1 className="text-3xl font-bold">Programación</h1>
       <p className="mt-2 max-w-xl text-muted">
-        Nuestra parrilla y quién está al aire ahora mismo.
+        Consultá los horarios de los programas de Mega Hits Radio.
       </p>
       <div className="mt-8 flex flex-col gap-4">
         <ProgramacionView />

@@ -40,6 +40,7 @@ describe('listener-first presentation', () => {
     expect(mocks.subscribe).toHaveBeenCalledOnce();
     expect(screen.getByRole('heading', { name: 'Canción actual', level: 1 })).toBeInTheDocument();
     expect(screen.getAllByText('Canción actual')).toHaveLength(2);
+    expect(screen.queryByText(/\boyentes\b/i)).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Próxima canción' })).toHaveTextContent('Otro tema');
     expect(screen.getByRole('region', { name: 'Próxima canción' })).toHaveTextContent('Otra banda');
     const play = screen.getByRole('button', { name: 'Escuchar en vivo' });

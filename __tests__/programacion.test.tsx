@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ProgramacionView } from '@/features/schedule/ProgramacionView';
+import ProgramacionPage from '@/app/programacion/page';
 import { isOnAir, parseStationProgramming } from '@/features/schedule/stationProgramming';
 
 const midnight = Date.parse('2026-12-04T06:00:00Z');
@@ -20,6 +21,12 @@ function scheduleResponse(payload: unknown, status = 200) {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('station programming', () => {
+  it('introduces the programming page without promising live show information', async () => {
+    scheduleResponse([]);
+    render(<ProgramacionPage />);
+    expect(screen.getByText('Consultá los horarios de los programas de Mega Hits Radio.')).toBeInTheDocument();
+    expect(await screen.findByText('No hay programas anunciados.')).toBeInTheDocument();
+  });
   it('preserves a real cross-midnight interval, using inclusive start and exclusive end', () => {
     const [show] = parseStationProgramming([event]);
     expect(show).toMatchObject({ title: event.title, description: event.description });

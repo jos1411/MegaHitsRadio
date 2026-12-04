@@ -39,9 +39,6 @@ export function DockedPlayer() {
           </p>
           {subtitle ? <p className="break-words text-xs text-muted">{subtitle}</p> : null}
         </div>
-        <span className="hidden shrink-0 text-xs tabular-nums text-muted sm:block">
-          {data ? `${data.listeners} oyentes` : ""}
-        </span>
         <AudioPlayer nowPlaying={data} secondary={isListen} />
       </div>
     </aside>
