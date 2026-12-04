@@ -15,7 +15,7 @@ export function ListenButton() {
       onClick={() => (isActive ? pauseStream() : playStream())}
       aria-pressed={state.status === "playing"}
       aria-busy={state.status === "loading" || state.status === "reconnecting"}
-      className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-foreground transition duration-150 hover:bg-accent-hover active:scale-[0.97]"
+      className="inline-flex items-center gap-2 rounded-full min-h-12 bg-accent px-6 py-3 text-sm font-bold text-background transition duration-150 hover:bg-accent-hover active:scale-[0.97]"
     >
       <svg
         viewBox="0 0 24 24"
@@ -31,7 +31,9 @@ export function ListenButton() {
       </svg>
       {state.status === "loading"
         ? "Conectando…"
-        : state.status === "unavailable"
+        : state.status === "reconnecting"
+          ? "Reconectando…"
+          : state.status === "unavailable"
           ? "Reintentar escucha"
           : isActive
             ? "Pausar"

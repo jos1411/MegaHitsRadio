@@ -9,9 +9,10 @@ import { VolumeSlider } from "./VolumeSlider";
 
 interface AudioPlayerProps {
   nowPlaying?: NowPlayingData | null;
+  secondary?: boolean;
 }
 
-export function AudioPlayer({ nowPlaying = null }: AudioPlayerProps) {
+export function AudioPlayer({ nowPlaying = null, secondary = false }: AudioPlayerProps) {
   const { state, playStream, pauseStream } = usePlayer();
 
   const { status } = state;
@@ -65,20 +66,21 @@ export function AudioPlayer({ nowPlaying = null }: AudioPlayerProps) {
   };
 
   const statusLabel = isReconnecting
-    ? "Reconnecting"
+    ? "Reconectando…"
     : isLoading
-      ? "Connecting"
+      ? "Conectando…"
       : unavailable
-        ? "Stream unavailable"
+        ? "Emisión no disponible"
         : null;
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="retro-audio-controls flex min-w-0 items-center gap-2 sm:gap-4">
       <button
         type="button"
         onClick={toggle}
-        aria-label={isActive ? "Pause" : "Play"}
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-foreground shadow-chip transition duration-150 hover:bg-accent-hover active:scale-95"
+        aria-label={isLoading || isReconnecting ? "Cancelar conexión" : isPlaying ? "Pausar" : unavailable ? "Reintentar escucha" : "Escuchar en vivo"}
+        aria-busy={isLoading || isReconnecting}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition duration-150 active:scale-95 ${secondary ? 'border border-white/20 bg-surface text-foreground hover:border-accent' : 'bg-accent text-background hover:bg-accent-hover'}`}
       >
         {isActive ? (
           <svg
@@ -103,7 +105,7 @@ export function AudioPlayer({ nowPlaying = null }: AudioPlayerProps) {
 
       {statusLabel && (
         <p
-          className="text-sm text-muted"
+          className="sr-only"
           role={unavailable ? "alert" : "status"}
         >
           {statusLabel}

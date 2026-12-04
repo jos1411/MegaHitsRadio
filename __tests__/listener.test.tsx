@@ -1,62 +1,71 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Header } from '@/features/site/Header';
+import { Hero } from '@/features/site/Hero';
+import { DockedPlayer } from '@/features/site/DockedPlayer';
+import { NowPlayingProvider } from '@/features/now-playing/NowPlayingContext';
+import type { NowPlayingData } from '@/lib/types';
+import { site } from '@/content/site';
 
-import { Header } from "@/features/site/Header";
-import { Hero } from "@/features/site/Hero";
-import { site } from "@/content/site";
+const mocks = vi.hoisted(() => ({ playStream: vi.fn(), pauseStream: vi.fn(), subscribe: vi.fn() }));
+const radioData: NowPlayingData = {
+  track: { title: 'Canción actual', artist: 'Artista', artwork: '/api/art?url=current' },
+  nextTrack: { title: 'Otro tema', artist: 'Otra banda' },
+  isLive: false, liveDJName: null, listeners: 4, elapsed: 8, duration: 120,
+};
 
-const playerActions = vi.hoisted(() => ({ playStream: vi.fn(), pauseStream: vi.fn() }));
-const radioData = vi.hoisted(() => ({
-  track: { title: "Canción actual", artist: "Artista", artwork: "/api/art?url=current" },
-  nextTrack: { title: "Otro tema", artist: "Otra banda" },
-  isLive: false, liveDJName: null, listeners: 4, elapsed: 0, duration: 0,
+vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
+vi.mock('@/features/now-playing/useNowPlaying', () => ({ useNowPlaying: mocks.subscribe }));
+vi.mock('@/features/player/PlayerContext', () => ({
+  usePlayer: () => ({ state: { status: 'paused' }, playStream: mocks.playStream, pauseStream: mocks.pauseStream }),
 }));
+vi.mock('@/features/player/AudioPlayer', () => ({ AudioPlayer: () => null }));
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
-vi.mock("@/features/now-playing/useNowPlaying", () => ({
-  useNowPlaying: () => ({
-    data: radioData,
-    status: "live",
-  }),
-}));
-vi.mock("@/features/player/PlayerContext", () => ({
-  usePlayer: () => ({ state: { status: "paused" }, ...playerActions }),
-}));
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.subscribe.mockReturnValue({ data: radioData, status: 'live' });
+});
 
-describe("listener-first presentation", () => {
-  it("uses listener-only navigation and branded identity", () => {
+describe('listener-first presentation', () => {
+  it('preserves listener-only navigation and current location', () => {
     render(<Header />);
-    expect(screen.getByRole("link", { name: site.name })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Escuchar" })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: "Programación" })).toHaveAttribute("href", "/programacion");
-    expect(screen.queryByRole("link", { name: /servicios|galería|contacto/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: site.name })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Escuchar' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Programación' })).toHaveAttribute('href', '/programacion');
+    expect(screen.queryByRole('link', { name: /servicios|galería|contacto/i })).not.toBeInTheDocument();
   });
 
-  it("keeps now-playing and programming cards below the compact player with working controls", () => {
-    render(<Hero />);
-    const player = screen.getByRole("region", { name: "Reproductor de radio" });
-    expect(player).toHaveClass("listener-compact-player");
-    expect(player.querySelector(".listener-art")).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Ahora en MegaHitsRadio" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Próxima canción" })).toHaveTextContent("Otro tema");
-    expect(screen.getByRole("region", { name: "Próxima canción" })).toHaveTextContent("Otra banda");
-    const listenButton = screen.getByRole("button", { name: /escuchar/i });
-    expect(listenButton).toHaveAttribute("aria-pressed", "false");
-    listenButton.click();
-    expect(playerActions.playStream).toHaveBeenCalledOnce();
+  it('shares one metadata subscription and surfaces current and next song', () => {
+    render(<NowPlayingProvider><Hero /><DockedPlayer /></NowPlayingProvider>);
+    expect(mocks.subscribe).toHaveBeenCalledOnce();
+    expect(screen.getByRole('heading', { name: 'Canción actual', level: 1 })).toBeInTheDocument();
+    expect(screen.getAllByText('Canción actual')).toHaveLength(2);
+    expect(screen.getByRole('region', { name: 'Próxima canción' })).toHaveTextContent('Otro tema');
+    expect(screen.getByRole('region', { name: 'Próxima canción' })).toHaveTextContent('Otra banda');
+    const play = screen.getByRole('button', { name: 'Escuchar en vivo' });
+    fireEvent.click(play);
+    expect(mocks.playStream).toHaveBeenCalledOnce();
+    expect(screen.getByTestId('tuner-decoration')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument();
   });
 
-  it("shows artwork identity, actual now-playing metadata and Spanish playback controls", () => {
-    render(<Hero />);
-    expect(screen.getByRole("img", { name: /megahitsradio/i })).toHaveAttribute("src", "/icons/megahits-logo.webp");
-    const cover = screen.getByRole("img", { name: "Carátula de Canción actual" });
-    expect(cover).toHaveAttribute("src", "/api/art?url=current");
+  it('keeps cover dimensions and shows the logo when the art fails', () => {
+    render(<NowPlayingProvider><Hero /></NowPlayingProvider>);
+    const cover = screen.getByRole('img', { name: 'Carátula de Canción actual' });
+    expect(cover).toHaveAttribute('src', '/api/art?url=current');
+    expect(cover).toHaveAttribute('width', '512');
     fireEvent.error(cover);
-    expect(cover).toHaveAttribute("src", "/icons/megahits-logo.webp");
-    expect(cover).toHaveAccessibleName("Carátula no disponible");
-    expect(screen.getByText("Canción actual")).toBeInTheDocument();
-    expect(screen.getByText("Artista")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /escuchar/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /programación/i })).toHaveAttribute("href", "/programacion");
+    expect(cover).toHaveAttribute('src', '/icons/megahits-logo.webp');
+    expect(cover).toHaveAttribute('width', '512');
+    expect(cover).toHaveAccessibleName('Logo de Mega Hits Radio');
+  });
+
+  it('omits the unknown next row without blocking play or programming', () => {
+    mocks.subscribe.mockReturnValue({ data: null, status: 'offline' });
+    render(<NowPlayingProvider><Hero /></NowPlayingProvider>);
+    expect(screen.getByRole('heading', { name: 'Mega Hits Radio' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Escuchar en vivo' })).toBeEnabled();
+    expect(screen.queryByRole('region', { name: 'Próxima canción' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /programación/i })).toHaveAttribute('href', '/programacion');
   });
 });

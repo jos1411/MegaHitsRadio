@@ -41,7 +41,7 @@
 
   /* Wayfinding: a visible keyboard focus ring; never a trapped user. */
   :focus-visible {
-    outline: 2px solid #e84545;
+    outline: 2px solid #ffb238;
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -60,83 +60,64 @@
    * Degrada a superficie sólida donde no hay backdrop-filter.
    */
   .glass {
-    background-color: rgb(26 26 46 / 0.72);
+    background-color: rgb(27 28 32 / 0.84);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     backdrop-filter: blur(20px) saturate(180%);
   }
 }
 
-.listener-art {
-  aspect-ratio: 1;
-  width: 100%;
-  max-width: 180px;
-  overflow: hidden;
-  margin-inline: auto;
-  border-radius: 24px;
-  background:
-    radial-gradient(circle at 20% 20%, rgb(232 69 69 / 0.3), transparent 65%),
-    #1a1a2e;
-  box-shadow: 0 24px 48px -12px rgb(15 15 35 / 0.6);
-}
-
-.listener-art-fallback {
+.retro-deck {
   display: grid;
-  height: 100%;
-  place-content: center;
-  text-align: center;
+  align-items: center;
+  gap: 1.25rem;
 }
 
-.listener-compact-player {
-  grid-template-columns: 180px minmax(0, 1fr);
-  column-gap: 32px;
-  row-gap: 24px;
-  max-width: 760px;
-  margin-inline: auto;
+.retro-cover {
+  width: min(42vw, 10rem);
+  justify-self: center;
+  background: #1b1c20;
 }
 
-.listener-compact-player .listener-art {
-  grid-column: 1;
-  grid-row: 1;
-  border-radius: 16px;
+.retro-tuner {
+  position: relative;
+  height: 14px;
+  max-width: 36rem;
+  border-bottom: 1px solid rgb(185 183 179 / .32);
+  background-image: repeating-linear-gradient(to right, transparent 0 7px, rgb(185 183 179 / .38) 7px 8px);
+  background-size: 100% 8px;
+  background-position: center bottom;
+  background-repeat: no-repeat;
 }
 
-.listener-compact-player > .min-w-0 {
-  grid-column: 2;
-  grid-row: 1;
+.retro-tuner::after {
+  position: absolute;
+  inset: 0 auto -1px 58%;
+  width: 2px;
+  content: "";
+  background: #f04d87;
 }
 
-.listener-compact-sections {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+.retro-main {
+  padding-bottom: calc(var(--retro-dock-height, 106px) + 1rem);
 }
 
-.listener-compact-sections > * {
-  min-width: 0;
+@media (min-width: 768px) {
+  .retro-deck {
+    grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 5vw, 3rem);
+  }
+
+  .retro-cover { width: 100%; }
 }
 
-.listener-compact-sections section {
-  height: 100%;
-}
-
-.listener-art-fallback > span:first-child {
-  font-size: 4rem;
-  font-weight: 800;
-  letter-spacing: -0.08em;
-}
-
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #e84545;
+@media (max-width: 430px) {
+  .retro-audio-controls input[type="range"] { width: clamp(2.5rem, 13vw, 4.5rem); }
 }
 
 /* Materials degrade gracefully where backdrop-filter is unsupported. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
-    background-color: #1a1a2e;
+    background-color: #1b1c20;
   }
 }
 
@@ -144,74 +125,6 @@
  * Reduced motion — gentler, non-vestibular equivalent: cross-fade, not
  * slide/spring. Kill transforms, keep opacity/color changes that aid reading.
  */
-@media (max-width: 700px) {
-  .listener-compact-player {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 16px;
-    padding-block: 16px;
-    padding-bottom: calc(16px + env(safe-area-inset-bottom));
-  }
-
-  .listener-compact-player > .min-w-0 {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 12px;
-    align-items: center;
-  }
-
-  .listener-compact-player > .min-w-0 h1 {
-    grid-column: 1 / -1;
-    margin-top: 12px;
-    font-size: clamp(1.75rem, 8vw, 2.25rem);
-    line-height: 1.05;
-  }
-
-  .listener-compact-player > .min-w-0 > p:not(.sr-only) {
-    grid-column: 1 / -1;
-    margin-top: 6px;
-  }
-
-  .listener-compact-player > .min-w-0 > .mt-6 {
-    grid-column: 1;
-    margin-top: 12px;
-  }
-
-  .listener-compact-player > .min-w-0 > a {
-    grid-column: 2;
-    grid-row: 3;
-    margin-top: 12px;
-    white-space: nowrap;
-  }
-
-  .listener-compact-player > .min-w-0 > p.text-xs {
-    display: none;
-  }
-
-  .listener-compact-sections {
-    gap: 10px;
-  }
-
-  .listener-compact-sections section {
-    padding: 12px;
-    overflow-wrap: anywhere;
-  }
-
-  .listener-compact-player .listener-art,
-  .listener-compact-player > .min-w-0,
-  .listener-compact-sections {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .listener-compact-player .listener-art {
-    width: min(100%, 180px);
-  }
-
-  .listener-compact-sections {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -226,7 +139,7 @@
 /* Reduced transparency — frostier/solid surfaces, no blur. */
 @media (prefers-reduced-transparency: reduce) {
   .glass {
-    background-color: #1a1a2e;
+    background-color: #1b1c20;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -235,6 +148,6 @@
 /* Increased contrast — near-solid backgrounds with a defined edge. */
 @media (prefers-contrast: more) {
   .glass {
-    background-color: #1a1a2e;
+    background-color: #1b1c20;
   }
 }
