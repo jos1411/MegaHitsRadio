@@ -1,5 +1,6 @@
 export interface NowPlayingData {
   track: { title: string; artist: string; artwork: string };
+  nextTrack?: { title: string; artist: string } | null;
   elapsed: number;
   duration: number;
   isLive: boolean;
@@ -33,6 +34,7 @@ export interface AzuraCastNowPlaying {
     duration: number;
     played_at: number;
   };
+  playing_next?: { song?: { title: string; artist: string } | null } | null;
   listeners: {
     total: number;
   };

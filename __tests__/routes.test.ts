@@ -71,9 +71,33 @@ describe("BFF routes: key secrecy and mapping", () => {
     expect(body.track.title).toBe("Song");
     expect(body.track.artist).toBe("Artist");
     expect(body.track.artwork).toContain("/api/art?url=");
+    expect(body.nextTrack).toBeNull();
     expect(body.listeners).toBe(5);
     expect(body.isLive).toBe(false);
     expect(JSON.stringify(body)).not.toContain("SECRET_KEY_123");
+  });
+
+  it("publishes the next AutoDJ song without leaking queue internals", async () => {
+    mocks.getNowPlayingStatic.mockResolvedValue({
+      ...sampleNP,
+      playing_next: { song: { title: "Next song", artist: "Next artist", art: "https://radio.example.com/next.jpg" } },
+    });
+    const response = await getNowPlayingRoute(new Request("http://localhost/api/now-playing"));
+    expect(response.status).toBe(200);
+    expect((await response.json()).nextTrack).toEqual({ title: "Next song", artist: "Next artist" });
+  });
+
+  it("does not advertise the AutoDJ queue during a live DJ show", async () => {
+    mocks.getNowPlayingStatic.mockResolvedValue({
+      ...sampleNP,
+      live: { is_live: true, streamer_name: "DJ" },
+      playing_next: { song: { title: "AutoDJ song", artist: "Artist" } },
+    });
+    const response = await getNowPlayingRoute(new Request("http://localhost/api/now-playing"));
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.nextTrack).toBeNull();
+    expect(body.liveDJName).toBe("DJ");
   });
 
   it("now-playing SSE route sets the event-stream content type", async () => {

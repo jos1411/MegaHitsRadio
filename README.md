@@ -26,8 +26,10 @@ Browser ──► Next.js (BFF) ──► AzuraCast API
 ```
 
 - `/api/now-playing` — SSE endpoint. Polls AzuraCast's static now-playing
-  endpoint (~5s) and pushes events on track/live/listener change. A plain GET
-  returns a JSON snapshot.
+  endpoint (~5s) and pushes events when the track, artwork, upcoming song,
+  live state, or listener count changes. A plain GET returns a JSON snapshot.
+  Both formats include `nextTrack` (title and artist), or `null` if AzuraCast
+  does not report an upcoming AutoDJ song or a DJ is live.
 - `/api/stream` — proxies the Icecast mount so the client has a single origin.
 - `/api/schedule` — upcoming tracks / queue.
 

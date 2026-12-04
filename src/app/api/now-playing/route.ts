@@ -25,7 +25,11 @@ function proxyArt(art: string): string {
 }
 
 function mapNowPlaying(np: AzuraCastNowPlaying): NowPlayingData {
+  const nextSong = np.live.is_live ? null : np.playing_next?.song;
   return {
+    nextTrack: nextSong?.title?.trim()
+      ? { title: nextSong.title, artist: nextSong.artist }
+      : null,
     track: {
       title: np.now_playing.song.title,
       artist: np.now_playing.song.artist,
@@ -75,13 +79,13 @@ export async function GET(request: Request): Promise<Response> {
         try {
           const np = await getNowPlayingStatic(getStationId());
           const mapped = mapNowPlaying(np);
-          const signature = [
-            mapped.track.title,
-            mapped.track.artist,
+          const signature = JSON.stringify([
+            mapped.track,
+            mapped.nextTrack,
             mapped.isLive,
-            mapped.liveDJName ?? "",
+            mapped.liveDJName,
             mapped.listeners,
-          ].join("|");
+          ]);
 
           if (signature !== lastSignature) {
             lastSignature = signature;
