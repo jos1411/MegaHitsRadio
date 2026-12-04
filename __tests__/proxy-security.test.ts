@@ -107,6 +107,18 @@ describe("public proxy security", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it("serves a versioned JPG cover from the live AzuraCast route", async () => {
+    mocks.getBaseUrl.mockReturnValue("https://radio.megahitsdiscomovil.com");
+    const url = "https://radio.megahitsdiscomovil.com/api/station/megahitsradio/art/7d7f11d4a4f72eaa3c618a6f-1796406988.jpg";
+    const fetcher = vi.fn().mockResolvedValue(new Response("cover", { headers: { "content-type": "image/jpeg" } }));
+    vi.stubGlobal("fetch", fetcher);
+    const response = await art(artRequest(url));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/jpeg");
+    expect(await response.text()).toBe("cover");
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(url, expect.objectContaining({ redirect: "manual" }));
+  });
+
   it("accepts the 22-hex artwork hash returned by the live AzuraCast origin", async () => {
     mocks.getBaseUrl.mockReturnValue("https://radio.megahitsdiscomovil.com");
     const url = "https://radio.megahitsdiscomovil.com/api/station/megahitsradio/art/ec6ae2c3cac707004bcaef69";
