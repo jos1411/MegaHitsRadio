@@ -15,10 +15,10 @@ export function Hero() {
   return (
     <section id="listen" aria-label="Reproductor de radio" className="retro-listener mx-auto max-w-5xl py-8 sm:py-14">
       <div className="retro-deck gap-8 md:gap-12">
-        <TrackCover title={title} artwork={data?.track.artwork} className="retro-cover aspect-square rounded-xl border border-border" />
+        <TrackCover title={title} artwork={data?.track.artwork} className="retro-cover aspect-square rounded-xl border border-divider" />
         <div className="min-w-0 text-center md:text-left">
           {status === 'live' ? (
-            <span className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-xs font-semibold tracking-wide text-muted">
+            <span className="inline-flex items-center gap-2 rounded-md border border-divider px-3 py-1.5 text-xs font-semibold tracking-wide text-muted">
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-live" />En vivo
             </span>
           ) : null}
@@ -32,7 +32,7 @@ export function Hero() {
 
       <div aria-hidden="true" data-testid="tuner-decoration" className="retro-tuner mx-auto my-5 sm:my-8" />
       {upcoming?.title ? (
-        <section aria-label="Próxima canción" className="rounded-2xl border border-white/10 bg-surface px-4 py-3 sm:px-5">
+        <section aria-label="Próxima canción" className="rounded-xl border border-white/10 bg-surface px-4 py-3 sm:px-5">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">A continuación</h2>
           <p className="mt-1 break-words font-semibold">{upcoming.title}</p>
           {upcoming.artist ? <p className="break-words text-sm text-muted">{upcoming.artist}</p> : null}
