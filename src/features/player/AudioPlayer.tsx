@@ -80,7 +80,7 @@ export function AudioPlayer({ nowPlaying = null, secondary = false }: AudioPlaye
         onClick={toggle}
         aria-label={isLoading || isReconnecting ? "Cancelar conexión" : isPlaying ? "Pausar" : unavailable ? "Reintentar escucha" : "Escuchar en vivo"}
         aria-busy={isLoading || isReconnecting}
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition duration-150 active:scale-95 ${secondary ? 'border border-white/20 bg-surface text-foreground hover:border-accent' : 'bg-accent text-background hover:bg-accent-hover'}`}
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition duration-150 hover:scale-[1.03] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${secondary ? 'border border-border bg-surface text-foreground hover:border-foreground' : 'bg-foreground text-background hover:bg-foreground/90'}`}
       >
         {isActive ? (
           <svg

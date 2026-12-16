@@ -20,7 +20,7 @@ export function TrackCover({ artwork, title, className, decorative = false }: {
       width={512}
       height={512}
       onError={cover ? () => setFailed(cover) : undefined}
-      className={`object-cover ${className ?? ''}`}
+      className={`object-cover transition-transform duration-300 motion-reduce:transition-none ${className ?? ''}`}
     />
   );
 }

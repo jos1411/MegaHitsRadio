@@ -30,9 +30,9 @@ export function DockedPlayer() {
     : null;
 
   return (
-    <aside ref={dockRef} aria-label="Reproductor persistente" className="retro-dock glass fixed inset-x-0 bottom-0 z-50 border-t border-white/10 pb-[env(safe-area-inset-bottom)] shadow-material">
-      <div className="retro-dock-inner mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-2">
-        <TrackCover artwork={data?.track.artwork} decorative className="h-10 w-10 shrink-0 rounded-md" />
+    <aside ref={dockRef} aria-label="Reproductor persistente" className="retro-dock fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
+      <div className="retro-dock-inner mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3 sm:gap-4">
+        <TrackCover artwork={data?.track.artwork} decorative className="h-11 w-11 shrink-0 rounded-md border border-border" />
         <div className="min-w-0 flex-1">
           <p className="break-words text-sm font-semibold">
             {data?.track.title.trim() || site.name}
