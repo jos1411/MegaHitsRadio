@@ -6,13 +6,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#101114",
-        surface: "#1B1C20",
-        accent: "#FFB238",
-        "accent-hover": "#FFC269",
-        foreground: "#F5F2EC",
-        muted: "#B9B7B3",
-        retro: "#F04D87",
+        background: "#000000",
+        surface: "#121212",
+        elevated: "#1C1C1C",
+        accent: "#FFFFFF",
+        "accent-hover": "#FFFFFF",
+        foreground: "#FFFFFF",
+        muted: "#A3A3A3",
+        divider: "#262626",
+        live: "#EF4444",
       },
       // Material weight encodes hierarchy (apple-design): heavier surfaces
       // cast deeper shadows than light chips.

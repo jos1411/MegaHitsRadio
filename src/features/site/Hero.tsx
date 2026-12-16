@@ -17,8 +17,8 @@ export function Hero() {
       <div className="retro-deck">
         <TrackCover title={title} artwork={data?.track.artwork} className="retro-cover aspect-square rounded-2xl border border-white/10" />
         <div className="min-w-0 text-center md:text-left">
-          <span className="inline-flex items-center gap-2 rounded-full border border-retro/25 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-retro">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-retro" />{status === 'live' ? 'En vivo' : 'Radio por internet'}
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-white">
+            {status === 'live' ? <span aria-hidden="true" className="h-2 w-2 rounded-full bg-red-500" /> : null}{status === 'live' ? 'En vivo' : 'Radio por internet'}
           </span>
           <h1 className="mt-3 break-words text-[clamp(1.65rem,5.5vw,3.5rem)] font-bold leading-tight tracking-tight">{title || 'Mega Hits Radio'}</h1>
           {artist ? <p className="mt-1 break-words text-base text-muted sm:text-lg">{artist}</p> : null}
