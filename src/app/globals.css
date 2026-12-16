@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/Inter.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/SpaceGrotesk.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
 /* MegaHits Radio monochrome listener tokens. Keep color values in sync with tailwind.config.ts. */
 :root {
   color-scheme: dark;
@@ -28,12 +44,24 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+    font-family: Inter, sans-serif;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
   }
 
   /* Headings tighten optically; body copy stays near 0 (never one fixed value). */
   h1,
   h2,
-  h3 {
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Space Grotesk", sans-serif;
     letter-spacing: -0.02em;
   }
 
