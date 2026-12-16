@@ -2,13 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/*
- * Design foundations (apple-design, scoped to LMENT).
- * Color values mirror tailwind.config.ts — keep both in sync.
- */
-
+/* MegaHits Radio monochrome listener tokens. Keep color values in sync with tailwind.config.ts. */
 :root {
   color-scheme: dark;
+  --mh-black: #000000;
+  --mh-surface: #121212;
+  --mh-elevated: #1c1c1c;
+  --mh-white: #ffffff;
+  --mh-muted: #a3a3a3;
+  --mh-border: #262626;
+  --mh-live: #ef4444;
 }
 
 @layer base {
@@ -34,91 +37,85 @@
     letter-spacing: -0.02em;
   }
 
-  /* Selection — brand-colored, a small craft detail. */
-  ::selection {
-    background-color: rgb(232 69 69 / 0.35);
-  }
+  ::selection { background-color: rgb(255 255 255 / 0.24); }
 
-  /* Wayfinding: a visible keyboard focus ring; never a trapped user. */
   :focus-visible {
-    outline: 2px solid #ffb238;
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline: 2px solid var(--mh-white);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 
-  /* Quiet chrome — subtle thin scrollbar. */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(154 154 181 / 0.35) transparent;
+    scrollbar-color: #525252 transparent;
   }
 }
 
 @layer components {
-  /*
-   * Material translúcido (Apple materials). Backdrop-filter con saturate
-   * para vibrancia; el borde superior claro simula la luz pegando al material.
-   * Degrada a superficie sólida donde no hay backdrop-filter.
-   */
   .glass {
-    background-color: rgb(27 28 32 / 0.84);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
+    background-color: var(--mh-surface);
+    border-color: var(--mh-border);
   }
 }
 
 .retro-deck {
   display: grid;
   align-items: center;
-  gap: 1.25rem;
+  gap: clamp(1.25rem, 4vw, 3rem);
 }
 
 .retro-cover {
-  width: min(42vw, 10rem);
+  width: min(42vw, 12rem);
   justify-self: center;
-  background: #1b1c20;
+  background: var(--mh-elevated);
+  border-color: var(--mh-border);
 }
+
+.retro-listener {
+  padding-top: clamp(1.5rem, 5vh, 3.5rem);
+  padding-bottom: 1.25rem;
+}
+
+.retro-listener h1 { color: var(--mh-white); }
+.retro-listener [class*="text-muted"] { color: var(--mh-muted); }
+.retro-listener [class*="bg-surface"] { background-color: var(--mh-surface); }
 
 .retro-tuner {
-  position: relative;
-  height: 14px;
+  height: 1px;
   max-width: 36rem;
-  border-bottom: 1px solid rgb(185 183 179 / .32);
-  background-image: repeating-linear-gradient(to right, transparent 0 7px, rgb(185 183 179 / .38) 7px 8px);
-  background-size: 100% 8px;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-}
-
-.retro-tuner::after {
-  position: absolute;
-  inset: 0 auto -1px 58%;
-  width: 2px;
-  content: "";
-  background: #f04d87;
+  background-color: var(--mh-border);
 }
 
 .retro-main {
-  padding-bottom: calc(var(--retro-dock-height, 106px) + 1rem);
+  padding-bottom: calc(var(--retro-dock-height, 106px) + 1.5rem);
 }
+
+.retro-dock {
+  background-color: var(--mh-surface);
+  border-color: var(--mh-border);
+}
+
+.retro-dock-inner { min-height: 4.5rem; }
 
 @media (min-width: 768px) {
   .retro-deck {
-    grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
-    gap: clamp(1.5rem, 5vw, 3rem);
+    grid-template-columns: minmax(10rem, 18rem) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 4.5rem);
   }
 
   .retro-cover { width: 100%; }
+
+  .retro-listener > .retro-deck > div:last-child { text-align: left; }
+}
+
+@media (max-height: 600px) and (min-width: 768px) {
+  .retro-listener { padding-top: 1rem; }
+  .retro-cover { max-width: min(36vh, 12rem); }
+  .retro-deck { gap: 1.5rem; }
 }
 
 @media (max-width: 430px) {
   .retro-audio-controls input[type="range"] { width: clamp(2.5rem, 13vw, 4.5rem); }
-}
-
-/* Materials degrade gracefully where backdrop-filter is unsupported. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass {
-    background-color: #1b1c20;
-  }
 }
 
 /*
@@ -136,18 +133,7 @@
   }
 }
 
-/* Reduced transparency — frostier/solid surfaces, no blur. */
-@media (prefers-reduced-transparency: reduce) {
-  .glass {
-    background-color: #1b1c20;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-/* Increased contrast — near-solid backgrounds with a defined edge. */
 @media (prefers-contrast: more) {
-  .glass {
-    background-color: #1b1c20;
-  }
+  .glass { border: 1px solid var(--mh-white); }
+  :focus-visible { outline-width: 3px; }
 }
