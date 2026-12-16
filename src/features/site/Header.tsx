@@ -14,16 +14,16 @@ export function Header() {
   const pathname = usePathname();
 
   return (
-    <header className="glass sticky top-0 z-40 border-b border-white/10">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-md text-base font-bold tracking-tight sm:text-lg">
+    <header className="sticky top-0 z-40 border-b border-[#262626] bg-black">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap sm:py-4">
+        <Link href="/" className="inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-md text-base font-bold tracking-tight text-white sm:text-lg">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/megahits-logo.webp" alt="" width={36} height={36} className="hidden shrink-0 rounded-md sm:block" />
+          <img src="/icons/icon.svg" alt="" width={32} height={32} className="shrink-0" />
           <span className="break-words">{site.name}</span>
         </Link>
         <nav
           aria-label="Principal"
-          className="flex items-center gap-1 overflow-x-auto whitespace-nowrap text-sm"
+          className="flex w-full items-center gap-1 overflow-x-auto whitespace-nowrap text-sm sm:w-auto"
         >
           {NAV_LINKS.map((link) => {
             const active =

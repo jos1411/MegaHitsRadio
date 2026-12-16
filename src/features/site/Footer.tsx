@@ -2,13 +2,13 @@ import { site } from "@/content/site";
 
 export function Footer() {
   return (
-    <footer className="border-t border-surface">
-      <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-semibold">{site.name}</p>
-          <p className="text-sm text-muted">{site.tagline}</p>
+    <footer className="border-t border-[#262626] bg-black">
+      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:py-8">
+        <div className="min-w-0">
+          <p className="font-semibold text-white">{site.name}</p>
+          <p className="text-sm text-[#A3A3A3]">{site.tagline}</p>
         </div>
-        <p className="text-xs text-muted">
+        <p className="text-xs text-[#A3A3A3]">
           © {new Date().getFullYear()} {site.name}.
         </p>
       </div>
