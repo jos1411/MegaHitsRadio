@@ -14,7 +14,7 @@ export function Schedule() {
 
   if (isLoading) {
     return (
-      <section className="rounded-xl bg-surface p-4">
+      <section className="rounded-xl border border-divider bg-surface p-4 sm:p-5">
         <p className="text-sm text-muted">Cargando programación…</p>
       </section>
     );
@@ -22,7 +22,7 @@ export function Schedule() {
 
   if (error || !data) {
     return (
-      <section className="rounded-xl bg-surface p-4">
+      <section className="rounded-xl border border-divider bg-surface p-4 sm:p-5">
         <p className="text-sm text-muted">Programación no disponible.</p>
       </section>
     );
@@ -30,10 +30,8 @@ export function Schedule() {
 
   if (data.length === 0) {
     return (
-      <section className="rounded-xl bg-surface p-4">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
-          Próximamente
-        </h2>
+      <section className="rounded-xl border border-divider bg-surface p-4 sm:p-5">
+        <h2 className="mb-3 text-sm font-semibold text-muted">Próximamente</h2>
         <p className="text-sm text-muted">Cola vacía</p>
       </section>
     );
@@ -42,22 +40,20 @@ export function Schedule() {
   const upcoming = data.slice(0, 3);
 
   return (
-    <section className="rounded-xl bg-surface p-4">
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
-        Próximamente
-      </h2>
-      <ul className="space-y-2">
+    <section className="rounded-xl border border-divider bg-surface p-4 sm:p-5">
+      <h2 className="mb-3 text-sm font-semibold text-muted">Próximamente</h2>
+      <ul className="space-y-3">
         {upcoming.map((entry, index) => (
-          <li key={`${entry.title}-${index}`} className="flex items-center gap-3">
+          <li key={`${entry.title}-${index}`} className="flex items-start gap-3">
             <span
-              className="h-2 w-2 shrink-0 rounded-full bg-accent"
+              className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-muted"
               aria-hidden="true"
             />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">
+              <span className="block break-words text-sm font-medium">
                 {entry.title}
               </span>
-              <span className="block truncate text-xs text-muted">
+              <span className="block break-words text-xs text-muted">
                 {entry.artist}
               </span>
             </span>

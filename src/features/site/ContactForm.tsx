@@ -24,10 +24,13 @@ export function ContactForm() {
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
+  const inputClassName =
+    "min-h-11 rounded-lg border border-divider bg-elevated px-3 py-2 text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-white";
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex min-w-0 flex-col gap-2 text-sm">
           <span className="text-muted">Nombre</span>
           <input
             type="text"
@@ -35,21 +38,21 @@ export function ContactForm() {
             onChange={(e) => setName(e.target.value)}
             required
             placeholder="Tu nombre"
-            className="rounded-lg bg-background px-3 py-2 text-foreground outline-none ring-1 ring-surface focus:ring-accent"
+            className={inputClassName}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex min-w-0 flex-col gap-2 text-sm">
           <span className="text-muted">Correo (opcional)</span>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="tucorreo@ejemplo.com"
-            className="rounded-lg bg-background px-3 py-2 text-foreground outline-none ring-1 ring-surface focus:ring-accent"
+            className={inputClassName}
           />
         </label>
       </div>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-2 text-sm">
         <span className="text-muted">Mensaje</span>
         <textarea
           value={message}
@@ -57,21 +60,24 @@ export function ContactForm() {
           required
           rows={5}
           placeholder="Contanos en qué podemos ayudarte…"
-          className="resize-y rounded-lg bg-background px-3 py-2 text-foreground outline-none ring-1 ring-surface focus:ring-accent"
+          className={`${inputClassName} resize-y`}
         />
       </label>
 
       {hasWhatsApp ? (
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-white transition-transform hover:scale-[1.02]"
+          className="inline-flex min-h-11 max-w-full flex-wrap items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-black transition-colors hover:bg-neutral-200"
         >
           Enviar por WhatsApp
         </button>
       ) : (
         <p className="text-sm text-muted">
           WhatsApp no configurado. Escribinos a{" "}
-          <a href={`mailto:${site.email}`} className="text-accent">
+          <a
+            href={`mailto:${site.email}`}
+            className="break-all text-white underline decoration-muted underline-offset-4 hover:decoration-white"
+          >
             {site.email}
           </a>
           .

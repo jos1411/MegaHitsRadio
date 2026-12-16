@@ -6,17 +6,20 @@ export const metadata: Metadata = {
 
 export default function OfflinePage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-4 text-center text-foreground">
-      <h1 className="text-2xl font-bold">Sin conexión</h1>
-      <p className="max-w-sm text-sm text-muted">
-        No tenés conexión a internet. Volvé a intentar cuando estés en línea.
-      </p>
-      <a
-        href="/"
-        className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent-hover"
-      >
-        Reintentar
-      </a>
+    <main className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-16 text-center text-foreground">
+      <div className="w-full max-w-md rounded-xl border border-divider bg-surface p-6 sm:p-10">
+        <p className="mb-5 text-xs font-semibold tracking-[0.16em] text-muted">MEGA HITS RADIO</p>
+        <h1 className="text-2xl font-bold sm:text-3xl">Sin conexión</h1>
+        <p className="mx-auto mt-3 max-w-sm break-words text-sm leading-6 text-muted">
+          No tenés conexión a internet. Volvé a intentar cuando estés en línea.
+        </p>
+        <a
+          href="/"
+          className="mt-7 inline-flex min-h-11 max-w-full items-center justify-center rounded-lg bg-white px-5 py-3 text-sm font-semibold text-black transition-colors hover:bg-neutral-200"
+        >
+          Reintentar
+        </a>
+      </div>
     </main>
   );
 }
