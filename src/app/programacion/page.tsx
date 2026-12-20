@@ -2,7 +2,31 @@ import type { Metadata } from "next";
 
 import { ProgramacionView } from "@/features/schedule/ProgramacionView";
 
-export const metadata: Metadata = { title: "Programación" };
+const socialImage = "https://megahitsdiscomovil.com/icons/megahits-social.png";
+
+export const metadata: Metadata = {
+  title: "Programación de MegaHits Radio Costa Rica",
+  description:
+    "Consultá los horarios de MegaHitsRadio, radio en vivo en Costa Rica, y sus programas de MegaHits Discomóvil.",
+  alternates: { canonical: "/programacion" },
+  openGraph: {
+    type: "website",
+    locale: "es_CR",
+    siteName: "MegaHitsRadio",
+    title: "Programación de MegaHits Radio Costa Rica",
+    description:
+      "Consultá los horarios de MegaHitsRadio, radio en vivo en Costa Rica, y sus programas de MegaHits Discomóvil.",
+    url: "https://megahitsdiscomovil.com/programacion",
+    images: [socialImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Programación de MegaHits Radio Costa Rica",
+    description:
+      "Consultá los horarios de MegaHitsRadio, radio en vivo en Costa Rica, y sus programas de MegaHits Discomóvil.",
+    images: [socialImage],
+  },
+};
 
 export default function ProgramacionPage() {
   return (

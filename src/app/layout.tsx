@@ -5,18 +5,20 @@ import "./globals.css";
 
 import { SiteShell } from "@/features/site/SiteShell";
 
+const siteUrl = "https://megahitsdiscomovil.com";
+const socialImage = `${siteUrl}/icons/megahits-social.png`;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "MegaHitsRadio — Radio en vivo",
-    template: "%s — MegaHitsRadio",
+    default: "MegaHitsRadio — Radio en vivo en Costa Rica",
+    template: "%s",
   },
-  description: "Escuchá MegaHitsRadio en directo y conocé qué está sonando.",
-  openGraph: {
-    images: ["/icons/megahits-social.png"],
-  },
+  description:
+    "Escuchá MegaHitsRadio, radio en vivo en Costa Rica, y descubrí la programación de MegaHits Discomóvil.",
   twitter: {
     card: "summary_large_image",
-    images: ["/icons/megahits-social.png"],
+    images: [socialImage],
   },
   themeColor: "#000000",
 };
