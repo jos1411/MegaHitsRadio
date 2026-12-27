@@ -14,6 +14,7 @@ const config: Config = {
         foreground: "#FFFFFF",
         muted: "#A3A3A3",
         divider: "#262626",
+        control: "#6B6B6B",
         live: "#EF4444",
       },
       // Material weight encodes hierarchy (apple-design): heavier surfaces

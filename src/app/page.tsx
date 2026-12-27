@@ -28,6 +28,9 @@ export const metadata: Metadata = {
   },
 };
 
+const siteUrl = "https://megahitsdiscomovil.com";
+const stationId = `${siteUrl}/#station`;
+
 const stationJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -41,7 +44,10 @@ const stationJsonLd = {
     },
     {
       "@type": "RadioStation",
+      "@id": stationId,
       name: "MegaHitsRadio",
+      logo: `${siteUrl}/icons/icon-512.png`,
+      image: socialImage,
       alternateName: ["MegaHits Radio Costa Rica", "MegaHits Discomóvil"],
       url: "https://megahitsdiscomovil.com/",
       description:
@@ -50,6 +56,15 @@ const stationJsonLd = {
         "@type": "Country",
         name: "Costa Rica",
       },
+    },
+    {
+      "@type": "BroadcastService",
+      name: "MegaHitsRadio",
+      broadcastDisplayName: "MegaHitsRadio",
+      broadcaster: { "@id": stationId },
+      url: `${siteUrl}/`,
+      inLanguage: "es-CR",
+      areaServed: { "@type": "Country", name: "Costa Rica" },
     },
   ],
 };

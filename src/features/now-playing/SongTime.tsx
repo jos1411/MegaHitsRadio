@@ -19,7 +19,7 @@ export function SongTime({ data }: { data: NowPlayingData }) {
   if (!Number.isFinite(data.duration) || !Number.isFinite(data.elapsed) || data.duration <= 0 || data.elapsed < 0 || data.elapsed > data.duration) return null;
   const elapsed = Math.min(Math.max(seconds, 0), data.duration);
   return (
-    <div className="mx-auto mt-4 flex max-w-48 items-center gap-2 text-xs tabular-nums text-muted md:mx-0" aria-label="Tiempo de la canción, sin control de avance">
+    <div className="mx-auto flex h-5 max-w-48 items-center gap-2 text-xs tabular-nums text-muted md:mx-0" aria-label="Tiempo de la canción, sin control de avance">
       <span>{timeLabel(elapsed)}</span>
       <span className="h-0.5 flex-1 rounded-full bg-white/10" aria-hidden="true">
         <span className="block h-full rounded-full bg-muted" style={{ width: `${elapsed / data.duration * 100}%` }} />

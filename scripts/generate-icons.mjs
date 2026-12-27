@@ -35,6 +35,7 @@ async function maskable(size) {
 }
 
 writeFileSync("public/icons/icon-192.png", await resize(192));
+writeFileSync("public/icons/apple-touch-icon.png", await resize(180));
 writeFileSync("public/icons/icon-maskable-512.png", await maskable(512));
 // Favicon and 32 px header mark: 128 px covers high-density screens.
 writeFileSync(
@@ -42,4 +43,4 @@ writeFileSync(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><image width="512" height="512" href="data:image/png;base64,${(await resize(128)).toString("base64")}"/></svg>\n`,
 );
 
-console.log("Generated icon-192.png, icon-maskable-512.png and icon.svg in public/icons");
+console.log("Generated apple-touch-icon.png, icon-192.png, icon-maskable-512.png and icon.svg in public/icons");

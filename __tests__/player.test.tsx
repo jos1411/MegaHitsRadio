@@ -57,12 +57,13 @@ describe("AudioPlayer", () => {
     const { audio } = renderWithHarness(<><AudioPlayer /><ListenButton /></>);
     emit(audio(), "error");
     expect(screen.getByRole("status")).toHaveTextContent("Reconectando…");
-    expect(screen.getAllByRole("button", { name: /Reconectando|Cancelar conexión/ })).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Cancelar conexión" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeInTheDocument();
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     emit(window, "offline");
-    expect(screen.getByRole("status")).toHaveTextContent("Sin conexión");
-    fireEvent.click(screen.getByRole("button", { name: /Sin conexión/ }));
-    expect(screen.getByRole("button", { name: "Escuchar en vivo" , pressed: false})).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Sin internet. Volvemos apenas haya conexión.");
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.getAllByRole("button", { name: "Escuchar en vivo" })).toHaveLength(2);
   });
 });
 

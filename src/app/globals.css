@@ -11,6 +11,7 @@
   --mh-white: #ffffff;
   --mh-muted: #a3a3a3;
   --mh-border: #262626;
+  --mh-control: #6b6b6b; /* control outlines: 3:1 or more on every surface */
   --mh-live: #ef4444;
 }
 
@@ -26,6 +27,12 @@
     height: 100%;
   }
 
+  /* Keeps focused and anchored content clear of the sticky header and the dock. */
+  html {
+    scroll-padding-top: 7.5rem;
+    scroll-padding-bottom: calc(var(--retro-dock-height, 106px) + 1rem);
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-inter), sans-serif;
@@ -36,6 +43,13 @@
   select,
   textarea {
     font: inherit;
+  }
+
+  a,
+  button,
+  input,
+  select {
+    touch-action: manipulation;
   }
 
   /* Headings tighten optically; body copy stays near 0 (never one fixed value). */
@@ -77,14 +91,15 @@
 }
 
 .retro-cover {
-  width: min(42vw, 12rem);
+  /* Big on phones, yet short screens keep the listen button above the dock. */
+  width: min(100%, 22rem, max(9rem, calc(100svh - 27.5rem)));
   justify-self: center;
   background: var(--mh-elevated);
   border-color: var(--mh-border);
 }
 
 .retro-listener {
-  padding-top: clamp(1.5rem, 5vh, 3.5rem);
+  padding-top: clamp(0.75rem, 3vh, 3.5rem);
   padding-bottom: 1.25rem;
 }
 
@@ -133,9 +148,45 @@ body,
   .retro-deck { gap: 1.5rem; }
 }
 
-@media (max-width: 430px) {
-  .retro-audio-controls input[type="range"] { width: clamp(2.5rem, 13vw, 4.5rem); }
+/* Phones and touch screens use the hardware volume; a silent player can still be unmuted. */
+.mh-volume:not([data-silent]),
+.mh-volume input { display: none; }
+
+@media (min-width: 640px) and (pointer: fine) {
+  .mh-volume:not([data-silent]) { display: flex; }
+  .mh-volume input { display: block; }
 }
+
+@media (min-width: 640px) {
+  html { scroll-padding-top: 5.5rem; }
+}
+
+/* Light motion: transform and opacity only. See docs/design.md. */
+@keyframes mh-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mh-pop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+@keyframes mh-eq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+
+.mh-fade { animation: mh-fade 250ms ease-out; }
+.mh-pop { animation: mh-pop 150ms ease-out; }
+
+.mh-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.75rem;
+}
+
+.mh-eq > i {
+  width: 3px;
+  height: 100%;
+  background-color: var(--mh-muted);
+  transform: scaleY(0.6);
+  transform-origin: bottom;
+  animation: mh-eq 900ms ease-in-out infinite;
+}
+
+.mh-eq > i:nth-child(2) { animation-delay: -600ms; }
+.mh-eq > i:nth-child(3) { animation-delay: -300ms; }
 
 /*
  * Reduced motion — gentler, non-vestibular equivalent: cross-fade, not
@@ -150,6 +201,10 @@ body,
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  .mh-fade,
+  .mh-pop,
+  .mh-eq > i { animation: none !important; }
 }
 
 @media (prefers-contrast: more) {

@@ -29,9 +29,20 @@ export function isOnAir(program: StationProgram, now: number): boolean {
 const timeOptions = { timeZone: stationTimeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } as const;
 const clock = new Intl.DateTimeFormat('es-CR', timeOptions);
 const dayClock = new Intl.DateTimeFormat('es-CR', { ...timeOptions, weekday: 'short', day: 'numeric', month: 'short' });
-const day = new Intl.DateTimeFormat('es-CR', { timeZone: stationTimeZone, dateStyle: 'short' });
+const date = new Intl.DateTimeFormat('es-CR', { timeZone: stationTimeZone, dateStyle: 'short' });
+const weekday = new Intl.DateTimeFormat('es-CR', { timeZone: stationTimeZone, weekday: 'long', day: 'numeric', month: 'short' });
+// Costa Rica has no daylight saving time, so tomorrow is always 24 hours away.
+const DAY_MS = 86_400_000;
+
+/** "Hoy", "Mañana" or the weekday; a show still on air belongs to today. */
+export function dayLabel({ start }: StationProgram, now: number): string {
+  const day = date.format(Math.max(start, now));
+  if (day === date.format(now)) return 'Hoy';
+  if (day === date.format(now + DAY_MS)) return 'Mañana';
+  const label = weekday.format(start);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
 
 export function formatStationProgram({ start, end }: StationProgram): string {
-  const endLabel = day.format(start) === day.format(end) ? clock.format(end) : dayClock.format(end);
-  return `${dayClock.format(start)} – ${endLabel}`;
+  return `${clock.format(start)} – ${(end - start < DAY_MS ? clock : dayClock).format(end)}`;
 }
