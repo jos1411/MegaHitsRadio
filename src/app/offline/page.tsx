@@ -7,12 +7,14 @@ export const metadata: Metadata = {
 
 export default function OfflinePage() {
   return (
-    <main className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-16 text-center text-foreground">
+    // The site shell already provides <main>.
+    <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-16 text-center text-foreground">
       <div className="w-full max-w-md rounded-xl border border-divider bg-surface p-6 sm:p-10">
         <p className="mb-5 text-xs font-semibold tracking-[0.16em] text-muted">MEGA HITS RADIO</p>
         <h1 className="text-2xl font-bold sm:text-3xl">Sin conexión</h1>
         <p className="mx-auto mt-3 max-w-sm break-words text-sm leading-6 text-muted">
-          No tenés conexión a internet. Volvé a intentar cuando estés en línea.
+          No tenés conexión a internet y la radio en vivo la necesita para sonar. Revisá tu Wi-Fi o tus datos móviles y
+          volvé a intentar.
         </p>
         <a
           href="/"
@@ -21,6 +23,6 @@ export default function OfflinePage() {
           Reintentar
         </a>
       </div>
-    </main>
+    </div>
   );
 }
