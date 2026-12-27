@@ -15,7 +15,7 @@ export function Hero() {
   return (
     <section id="listen" aria-label="Reproductor de radio" className="retro-listener mx-auto max-w-5xl py-8 sm:py-14">
       <div className="retro-deck gap-8 md:gap-12">
-        <TrackCover title={title} artwork={data?.track.artwork} className="retro-cover aspect-square rounded-xl border border-divider" />
+        <TrackCover priority title={title} artwork={data?.track.artwork} className="retro-cover aspect-square rounded-xl border border-divider" />
         <div className="min-w-0 text-center md:text-left">
           {status === 'live' ? (
             <span className="inline-flex items-center gap-2 rounded-md border border-divider px-3 py-1.5 text-xs font-semibold tracking-wide text-muted">

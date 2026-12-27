@@ -35,7 +35,7 @@ Browser ──► Next.js (BFF) ──► AzuraCast API
 
 ## Requirements
 
-- Node.js 22.12+ for the current Wrangler/Vite tooling
+- Node.js 22.22.2 or newer (the `jsdom` test dependency needs it)
 - npm
 - An AzuraCast install with a station and an MP3 mount; public reading/listening does not require an API key
 
@@ -75,11 +75,14 @@ These are read **server-side only** (`src/lib/azuracast.ts` uses
 
 ## PWA icons
 
-Icons live in `public/icons/`. To regenerate the PNGs:
+Icons live in `public/icons/`. `icon-512.png` is the official mark. To derive
+`icon-192.png`, `icon-maskable-512.png` and `icon.svg` from it:
 
 ```bash
 node scripts/generate-icons.mjs
 ```
+
+See [`docs/assets.md`](docs/assets.md) for fonts and cache rules.
 
 ## Deployment
 

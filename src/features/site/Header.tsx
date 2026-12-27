@@ -14,7 +14,7 @@ export function Header() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#262626] bg-black">
+    <header className="sticky top-0 z-40 border-b border-[#262626] bg-black pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap sm:py-4">
         <Link href="/" className="inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-md text-base font-bold tracking-tight text-white sm:text-lg">
           {/* eslint-disable-next-line @next/next/no-img-element */}

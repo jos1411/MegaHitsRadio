@@ -1,0 +1,23 @@
+# Cloudflare static assets: https://developers.cloudflare.com/workers/static-assets/headers
+# Matching rules must not set the same header: Cloudflare joins their values.
+
+# Static files bypass the Worker, so they need their own security headers.
+/*
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=2592000
+
+# Content-hashed build output never changes under the same URL.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Unhashed files: long cache, refreshed in the background after a week.
+/fonts/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/icons/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+# Always revalidated so updates reach listeners at once.
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+/manifest.json
+  Cache-Control: public, max-age=0, must-revalidate

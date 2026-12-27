@@ -61,6 +61,19 @@ describe('listener-first presentation', () => {
     expect(cover).toHaveAccessibleName('Logo de Mega Hits Radio');
   });
 
+  it('loads only the hero artwork with priority, since it is the largest paint', () => {
+    render(<NowPlayingProvider><Hero /><DockedPlayer /></NowPlayingProvider>);
+    const hero = screen.getByRole('img', { name: 'Carátula de Canción actual' });
+    expect(hero).toHaveAttribute('fetchpriority', 'high');
+    expect(hero).toHaveAttribute('loading', 'eager');
+    expect(hero).toHaveAttribute('decoding', 'async');
+    const dock = screen.getByRole('complementary', { name: 'Reproductor persistente' }).querySelector('img');
+    expect(dock).toHaveAttribute('src', '/api/art?url=current');
+    expect(dock).not.toHaveAttribute('fetchpriority');
+    expect(dock).not.toHaveAttribute('loading');
+    expect(dock).not.toHaveAttribute('decoding');
+  });
+
   it('omits the unknown next row without blocking play or programming', () => {
     mocks.subscribe.mockReturnValue({ data: null, status: 'offline' });
     render(<NowPlayingProvider><Hero /></NowPlayingProvider>);

@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { metadata as rootMetadata } from "@/app/layout";
 import { metadata as homeMetadata } from "@/app/page";
 import { metadata as scheduleMetadata } from "@/app/programacion/page";
 import { metadata as offlineMetadata } from "@/app/offline/page";
 import sitemap from "@/app/sitemap";
+
+vi.mock("next/font/local", () => ({ default: () => ({ variable: "" }) }));
 
 describe("brand SEO metadata", () => {
   it("uses production metadata defaults without a shared canonical", () => {
