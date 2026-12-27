@@ -7,24 +7,27 @@ import {
   useEffect,
   useMemo,
   useReducer,
-  useRef,
+  useState,
+  useSyncExternalStore,
   type Dispatch,
   type ReactNode,
 } from "react";
 
-export type PlayerStatus =
-  | "idle"
-  | "loading"
-  | "playing"
-  | "paused"
-  | "reconnecting"
-  | "unavailable";
+import {
+  createStreamEngine,
+  type EngineSnapshot,
+  type PlayerStatus,
+} from "./stream-engine";
+
+export type { PlayerStatus };
 
 export interface PlayerState {
   status: PlayerStatus;
   volume: number;
   muted: boolean;
   isLive: boolean;
+  /** The browser refused to start audio; ask the listener to tap again. */
+  blocked: boolean;
 }
 
 export type PlayerAction =
@@ -33,14 +36,12 @@ export type PlayerAction =
   | { type: "TOGGLE" }
   | { type: "SET_VOLUME"; volume: number }
   | { type: "TOGGLE_MUTE" }
-  | { type: "SET_STATUS"; status: PlayerStatus }
   | { type: "SET_LIVE"; isLive: boolean };
 
 const VOLUME_KEY = "lment:volume";
-const STREAM_URL = "/api/stream";
-const MAX_RECONNECTS = 8;
-const INITIAL_RETRY_MS = 1000;
-const MAX_RETRY_MS = 30000;
+
+/** Playback status belongs to the stream engine; only preferences live here. */
+type Settings = Pick<PlayerState, "volume" | "muted" | "isLive">;
 
 function readSavedVolume(): number {
   try {
@@ -55,29 +56,20 @@ function readSavedVolume(): number {
   }
 }
 
-const initialState: PlayerState = {
-  status: "idle",
+const initialState: Settings = {
   volume: 0.8,
   muted: false,
   isLive: false,
 };
 
-function reducer(state: PlayerState, action: PlayerAction): PlayerState {
+const serverSnapshot: EngineSnapshot = { status: "idle", blocked: false };
+
+function reducer(state: Settings, action: PlayerAction): Settings {
   switch (action.type) {
-    case "PLAY":
-      return { ...state, status: "playing" };
-    case "PAUSE":
-      return { ...state, status: "paused" };
-    case "TOGGLE":
-      return state.status === "playing"
-        ? { ...state, status: "paused" }
-        : { ...state, status: "playing" };
     case "SET_VOLUME":
       return { ...state, volume: action.volume };
     case "TOGGLE_MUTE":
       return { ...state, muted: !state.muted };
-    case "SET_STATUS":
-      return { ...state, status: action.status };
     case "SET_LIVE":
       return { ...state, isLive: action.isLive };
     default:
@@ -96,126 +88,62 @@ export interface PlayerContextValue {
 const PlayerContext = createContext<PlayerContextValue | null>(null);
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState, (state) => ({
+  const [settings, update] = useReducer(reducer, initialState, (state) => ({
     ...state,
     volume: readSavedVolume(),
   }));
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const volumeRef = useRef(initialState.volume);
-  const mutedRef = useRef(initialState.muted);
-  const userPausedRef = useRef(false);
-  const reconnectAttemptsRef = useRef(0);
-  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [engine] = useState(() => createStreamEngine());
+  const { status, blocked } = useSyncExternalStore(
+    engine.subscribe,
+    engine.getSnapshot,
+    () => serverSnapshot,
+  );
+  const [audioRef] = useState(() => ({
+    get current() {
+      return engine.getAudio();
+    },
+  }));
 
-  const clearReconnect = useCallback(() => {
-    if (reconnectTimerRef.current) {
-      clearTimeout(reconnectTimerRef.current);
-      reconnectTimerRef.current = null;
-    }
-  }, []);
+  const playStream = useCallback(() => engine.play(), [engine]);
+  const pauseStream = useCallback(() => engine.pause(), [engine]);
 
-  // Lazily create the <audio> element and attach resilience listeners exactly once.
-  const ensureAudio = useCallback((): HTMLAudioElement => {
-    let audio = audioRef.current;
-    if (audio) return audio;
+  const dispatch = useCallback(
+    (action: PlayerAction) => {
+      if (action.type === "PLAY") engine.play();
+      else if (action.type === "PAUSE") engine.pause();
+      else if (action.type === "TOGGLE") {
+        const current = engine.getSnapshot().status;
+        if (current === "idle" || current === "paused") engine.play();
+        else engine.pause();
+      } else update(action);
+    },
+    [engine],
+  );
 
-    audio = new Audio();
-    audio.preload = "none";
-    audio.volume = volumeRef.current;
-    audio.muted = mutedRef.current;
-
-    const scheduleReconnect = () => {
-      if (userPausedRef.current || reconnectTimerRef.current) return;
-      if (reconnectAttemptsRef.current >= MAX_RECONNECTS) {
-        dispatch({ type: "SET_STATUS", status: "unavailable" });
-        return;
-      }
-      reconnectAttemptsRef.current += 1;
-      const delay = Math.min(
-        INITIAL_RETRY_MS * 2 ** (reconnectAttemptsRef.current - 1),
-        MAX_RETRY_MS,
-      );
-      dispatch({ type: "SET_STATUS", status: "reconnecting" });
-      reconnectTimerRef.current = setTimeout(() => {
-        reconnectTimerRef.current = null;
-        if (userPausedRef.current) return;
-        audio.src = `${STREAM_URL}?t=${Date.now()}`;
-        audio.play().catch(() => {
-          // Another media error will schedule the next bounded retry.
-        });
-      }, delay);
-    };
-
-    audio.addEventListener("playing", () => {
-      clearReconnect();
-      reconnectAttemptsRef.current = 0;
-      dispatch({ type: "PLAY" });
-    });
-
-    audio.addEventListener("waiting", () => {
-      if (!userPausedRef.current) scheduleReconnect();
-    });
-
-    audio.addEventListener("stalled", () => {
-      if (!userPausedRef.current) scheduleReconnect();
-    });
-
-    audio.addEventListener("error", () => {
-      if (!userPausedRef.current) scheduleReconnect();
-    });
-
-    audioRef.current = audio;
-    return audio;
-  }, [clearReconnect]);
-
-  const playStream = useCallback(() => {
-    userPausedRef.current = false;
-    const audio = ensureAudio();
-    dispatch({ type: "SET_STATUS", status: "loading" });
-    audio.src = `${STREAM_URL}?t=${Date.now()}`;
-    audio
-      .play()
-      .then(() => dispatch({ type: "PLAY" }))
-      .catch(() => dispatch({ type: "SET_STATUS", status: "unavailable" }));
-  }, [ensureAudio]);
-
-  const pauseStream = useCallback(() => {
-    userPausedRef.current = true;
-    clearReconnect();
-    audioRef.current?.pause();
-    dispatch({ type: "PAUSE" });
-  }, [clearReconnect]);
+  // destroy() is reversible, so the strict-mode double mount is harmless.
+  useEffect(() => () => engine.destroy(), [engine]);
 
   useEffect(() => {
-    return () => {
-      clearReconnect();
-      userPausedRef.current = true;
-      audioRef.current?.pause();
-      audioRef.current = null;
-    };
-  }, [clearReconnect]);
-
-  useEffect(() => {
-    volumeRef.current = state.volume;
-    mutedRef.current = state.muted;
-    const audio = audioRef.current;
-    if (audio) {
-      audio.volume = state.volume;
-      audio.muted = state.muted;
-    }
-  }, [state.volume, state.muted]);
+    engine.setOutput(settings.volume, settings.muted);
+  }, [engine, settings.volume, settings.muted]);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(VOLUME_KEY, String(state.volume));
+      window.localStorage.setItem(VOLUME_KEY, String(settings.volume));
     } catch {
       // Storage can be disabled or unavailable; playback remains usable.
     }
-  }, [state.volume]);
+  }, [settings.volume]);
 
   const value = useMemo<PlayerContextValue>(
-    () => ({ state, audioRef, playStream, pauseStream, dispatch }),
-    [state, playStream, pauseStream],
+    () => ({
+      state: { ...settings, status, blocked },
+      audioRef,
+      playStream,
+      pauseStream,
+      dispatch,
+    }),
+    [settings, status, blocked, audioRef, playStream, pauseStream, dispatch],
   );
 
   return (

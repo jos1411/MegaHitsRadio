@@ -4,17 +4,24 @@ import { usePlayer } from "@/features/player/PlayerContext";
 
 export function ListenButton() {
   const { state, playStream, pauseStream } = usePlayer();
-  const isActive =
-    state.status === "playing" ||
-    state.status === "loading" ||
-    state.status === "reconnecting";
+  const { status, blocked } = state;
+  const isActive = status !== "idle" && status !== "paused";
+  const statusLabels: Partial<Record<typeof status, string>> = {
+    loading: "Conectando…",
+    buffering: "Cargando audio…",
+    reconnecting: "Reconectando…",
+    offline: "Sin conexión…",
+  };
+  const label =
+    statusLabels[status] ??
+    (isActive ? "Pausar" : blocked ? "Tocá para escuchar" : "Escuchar en vivo");
 
   return (
     <button
       type="button"
       onClick={() => (isActive ? pauseStream() : playStream())}
-      aria-pressed={state.status === "playing"}
-      aria-busy={state.status === "loading" || state.status === "reconnecting"}
+      aria-pressed={status === "playing"}
+      aria-busy={status in statusLabels}
       className="inline-flex items-center gap-2 rounded-full min-h-12 bg-accent px-6 py-3 text-sm font-bold text-background transition duration-150 hover:bg-accent-hover active:scale-[0.97]"
     >
       <svg
@@ -29,15 +36,7 @@ export function ListenButton() {
           <path d="M8 5v14l11-7z" />
         )}
       </svg>
-      {state.status === "loading"
-        ? "Conectando…"
-        : state.status === "reconnecting"
-          ? "Reconectando…"
-          : state.status === "unavailable"
-          ? "Reintentar escucha"
-          : isActive
-            ? "Pausar"
-            : "Escuchar en vivo"}
+      {label}
     </button>
   );
 }

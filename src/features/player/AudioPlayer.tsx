@@ -4,6 +4,11 @@ import { useEffect } from "react";
 
 import type { NowPlayingData } from "@/lib/types";
 
+import {
+  bindMediaActions,
+  setMediaMetadata,
+  setMediaPlaybackState,
+} from "./media-session";
 import { usePlayer } from "./PlayerContext";
 import { VolumeSlider } from "./VolumeSlider";
 
@@ -15,47 +20,26 @@ interface AudioPlayerProps {
 export function AudioPlayer({ nowPlaying = null, secondary = false }: AudioPlayerProps) {
   const { state, playStream, pauseStream } = usePlayer();
 
-  const { status } = state;
-  const isPlaying = status === "playing";
-  const isLoading = status === "loading";
-  const isReconnecting = status === "reconnecting";
-  const unavailable = status === "unavailable";
-  const isActive = isPlaying || isLoading || isReconnecting;
+  const { status, blocked } = state;
+  const isPlaying = status === "playing" || status === "buffering";
+  const isConnecting =
+    status === "loading" || status === "reconnecting" || status === "offline";
+  const isBusy = isConnecting || status === "buffering";
+  const isActive = isPlaying || isConnecting;
 
-  // Media Session: OS-level metadata + play/pause controls.
+  // Media Session: OS-level metadata, controls and state.
+  useEffect(
+    () => bindMediaActions({ play: playStream, pause: pauseStream }),
+    [playStream, pauseStream],
+  );
+
   useEffect(() => {
-    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) {
-      return;
-    }
-    const mediaSession = navigator.mediaSession;
+    if (nowPlaying) setMediaMetadata(nowPlaying.track);
+  }, [nowPlaying]);
 
-    if (nowPlaying) {
-      mediaSession.metadata = new MediaMetadata({
-        title: nowPlaying.track.title,
-        artist: nowPlaying.track.artist,
-        artwork: nowPlaying.track.artwork
-          ? [
-              {
-                src: nowPlaying.track.artwork,
-                sizes: "512x512",
-                type: "image/jpeg",
-              },
-            ]
-          : [],
-      });
-    }
-
-    mediaSession.setActionHandler("play", () => playStream());
-    mediaSession.setActionHandler("pause", () => pauseStream());
-    // Radio is live — seeking is not supported.
-    mediaSession.setActionHandler("seekbackward", null);
-    mediaSession.setActionHandler("seekforward", null);
-
-    return () => {
-      mediaSession.setActionHandler("play", null);
-      mediaSession.setActionHandler("pause", null);
-    };
-  }, [nowPlaying, playStream, pauseStream]);
+  useEffect(() => {
+    setMediaPlaybackState(status);
+  }, [status]);
 
   const toggle = () => {
     if (isActive) {
@@ -65,21 +49,26 @@ export function AudioPlayer({ nowPlaying = null, secondary = false }: AudioPlaye
     }
   };
 
-  const statusLabel = isReconnecting
-    ? "Reconectando…"
-    : isLoading
-      ? "Conectando…"
-      : unavailable
-        ? "Emisión no disponible"
-        : null;
+  const statusLabel =
+    status === "reconnecting"
+      ? "Reconectando…"
+      : status === "offline"
+        ? "Sin conexión. Reintentando…"
+        : status === "loading"
+          ? "Conectando…"
+          : status === "buffering"
+            ? "Cargando audio…"
+            : blocked
+              ? "Tocá para escuchar"
+              : null;
 
   return (
     <div className="retro-audio-controls flex min-w-0 items-center gap-2 sm:gap-4">
       <button
         type="button"
         onClick={toggle}
-        aria-label={isLoading || isReconnecting ? "Cancelar conexión" : isPlaying ? "Pausar" : unavailable ? "Reintentar escucha" : "Escuchar en vivo"}
-        aria-busy={isLoading || isReconnecting}
+        aria-label={isConnecting ? "Cancelar conexión" : isPlaying ? "Pausar" : "Escuchar en vivo"}
+        aria-busy={isBusy}
         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition duration-150 hover:scale-[1.03] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${secondary ? 'border border-divider bg-surface text-foreground hover:border-foreground' : 'bg-foreground text-background hover:bg-foreground/90'}`}
       >
         {isActive ? (
@@ -104,10 +93,7 @@ export function AudioPlayer({ nowPlaying = null, secondary = false }: AudioPlaye
       </button>
 
       {statusLabel && (
-        <p
-          className="sr-only"
-          role={unavailable ? "alert" : "status"}
-        >
+        <p className="sr-only" role="status">
           {statusLabel}
         </p>
       )}
