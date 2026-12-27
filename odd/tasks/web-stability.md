@@ -1,7 +1,7 @@
 # Web stability upgrade
 
 Listener web only, branch `feat/web-stability` from `de8e021`. Stability first: working playback must never regress.
-Delivery: small commits, one production rollout per wave (wave 1: T1, T2, T4; wave 2: T3, T5; wave 3: T6). Baseline: 64 tests, tsc and lint green.
+Delivery: small commits, one production rollout per wave (wave 1: T1, T2, T4, T5a; wave 2: T3, T5b; wave 3: T6). Baseline: 64 tests, tsc and lint green.
 
 ## Specs
 
@@ -32,7 +32,8 @@ Agreed plan (accepted by the user in L3), as observable rules:
 - [ ] T2 | S1,S2,S11 | direct now-playing with fallback | worker | Risk: item 4 (timers) | commit pending
 - [ ] T3 | S12 | light assets, immutable cache, dead code removal | worker | Risk: item 5 (dependency removal) | commit pending
 - [ ] T4 | S16 | CI workflow | worker | Risk: item 5 | commit pending
-- [ ] T5 | S13,S14 | service worker repair, security headers (after T1 and T3) | worker | Risk: items 2, 5 | commit pending
+- [ ] T5a | S13 | service worker repair, moved to wave 1: direct audio must not ship without it | worker | Risk: item 3 (changes request handling for every page) | commit pending
+- [ ] T5b | S14 | security headers (after T1 and T3) | worker | Risk: items 2, 5 | commit pending
 - [ ] T6 | S3,S15,S17 | visual, light motion and usability pass (after T1-T3) | worker | Risk: pending | commit pending
 - [ ] T7 | S1,S2,S4 | independent verification, browser proof and rollout per wave | verifier, parent | commit pending
 
@@ -43,4 +44,5 @@ Agreed plan (accepted by the user in L3), as observable rules:
 - L3. "me parece bien tu plan encargate confio en vos"
 - L5. "recuerda mejorar tambien animaciones leves y tambien lo visual aunque ni idea me gusta lo sensillo como lo temnemos pero simepre se puede mejroar confio en vos"
 - L6. The first T1-T4 writers were interrupted by a host restart before writing anything except a partial T4 (`.github/`, `docs/ci.md`); relaunched.
+- L7. T1 release blocker: `defaultCache` in `src/app/sw.ts` has a cross-origin NetworkFirst rule that would match the direct audio URL and try to cache an endless stream. Direct audio is not released before T5a.
 - L4. Evidence before changes: 5 minutes of audio with 0 disconnects, direct and proxied; Lighthouse mobile 65, LCP 5.6 s, TBT 460 ms; the reload-on-online handler and the failing service worker were confirmed in production.
