@@ -33,10 +33,11 @@ interface WorkerScope {
   addEventListener(type: "fetch", listener: (event: WorkerFetchEvent) => void): void;
 }
 
-const worker = self as unknown as WorkerScope;
+declare const self: WorkerScope;
 
-// The bundler replaces this reference; it must appear exactly once.
-const manifest = worker.__SW_MANIFEST ?? [];
+// The build searches the compiled worker for this exact expression and replaces
+// it with the file list. It must appear once, so never read it through an alias.
+const manifest = self.__SW_MANIFEST ?? [];
 
 const OFFLINE_URL = "/offline";
 const STATIC_PREFIX = "/_next/static/";
@@ -47,8 +48,10 @@ const CACHE_NAME = `mhr-offline-${hash(JSON.stringify(manifest))}`;
 /** Files the offline page may use. Gallery and other public files are left out. */
 const candidates = new Set(
   manifest
-    .map((entry) => new URL(typeof entry === "string" ? entry : entry.url, worker.location.origin).pathname)
-    .filter((path) => path.startsWith(STATIC_PREFIX) || path.startsWith("/icons/")),
+    .map((entry) => new URL(typeof entry === "string" ? entry : entry.url, self.location.origin).pathname)
+    .filter((path) => path.startsWith(STATIC_PREFIX) || path.startsWith("/icons/"))
+    // nomodule scripts: a browser that runs service workers never requests them.
+    .filter((path) => !path.startsWith(`${STATIC_PREFIX}chunks/polyfills-`)),
 );
 
 /** djb2: short and stable, only used to name the cache. */
@@ -116,27 +119,27 @@ async function asset(request: Request): Promise<Response> {
   return cached ?? fetch(request);
 }
 
-worker.addEventListener("install", (event) => {
+self.addEventListener("install", (event) => {
   // Safe to take over at once: this worker holds no page state, never serves
   // stale HTML and only answers for exact URLs of its own build, so open pages
   // behave the same. It also lets a fix replace a faulty worker without waiting
   // for every tab to close. It does not call clients.claim() and never reloads
   // or messages a page.
-  void worker.skipWaiting();
+  void self.skipWaiting();
   event.waitUntil(precache());
 });
 
-worker.addEventListener("activate", (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(deleteOtherCaches());
 });
 
-worker.addEventListener("fetch", (event) => {
+self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || request.headers.has("range")) return;
   if (request.destination === "audio" || request.destination === "video") return;
 
   const url = new URL(request.url);
-  if (url.origin !== worker.location.origin) return;
+  if (url.origin !== self.location.origin) return;
   if (url.pathname === "/api" || url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {

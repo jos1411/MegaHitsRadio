@@ -31,23 +31,23 @@ If a worker misbehaves in production, do not just delete `/sw.js` or set `disabl
 
    ```ts
    // Recovery worker: removes itself and its caches. It intercepts nothing.
-   const worker = self as unknown as {
+   declare const self: {
      __SW_MANIFEST?: unknown;
      registration: { unregister(): Promise<boolean> };
      skipWaiting(): Promise<void>;
      addEventListener(type: string, listener: (event: { waitUntil(promise: Promise<unknown>): void }) => void): void;
    };
 
-   // The bundler requires this reference exactly once.
-   void worker.__SW_MANIFEST;
+   // The build fails unless this exact expression appears once.
+   void self.__SW_MANIFEST;
 
-   worker.addEventListener("install", () => void worker.skipWaiting());
-   worker.addEventListener("activate", (event) => {
+   self.addEventListener("install", () => void self.skipWaiting());
+   self.addEventListener("activate", (event) => {
      event.waitUntil(
        caches
          .keys()
          .then((names) => Promise.all(names.map((name) => caches.delete(name))))
-         .then(() => worker.registration.unregister()),
+         .then(() => self.registration.unregister()),
      );
    });
 

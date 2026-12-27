@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ORIGIN = "https://megahitsdiscomovil.com";
@@ -11,6 +13,7 @@ const OFFLINE_HTML = [
   '<img src="/icons/megahits-logo.webp">',
   '<script src="/_next/static/chunks/webpack-1.js"></script>',
   '<script>self.__next_f.push(["static/chunks/app/layout-2.js"])</script>',
+  '<script src="/_next/static/chunks/polyfills-4.js" noModule=""></script>',
   "<h1>Sin conexión</h1>",
 ].join("");
 
@@ -25,6 +28,7 @@ const NEEDED = [
 const MANIFEST = [
   ...NEEDED.map((url) => ({ url, revision: null })),
   { url: "/_next/static/chunks/app/galeria/page-3.js", revision: null },
+  { url: "/_next/static/chunks/polyfills-4.js", revision: "d" },
   { url: "/gallery/foto-1.webp", revision: "a" },
   { url: "/icons/megahits-social.png", revision: "b" },
   { url: "/manifest.json", revision: "c" },
@@ -278,5 +282,25 @@ describe("service worker", () => {
     const second = await cacheStorage.storage.keys();
     expect(second).toHaveLength(1);
     expect(second[0]).not.toBe(first);
+  });
+});
+
+// @serwist/webpack-plugin searches the compiled worker for the literal injection
+// point and fails the production build unless it appears exactly once.
+describe("manifest injection point", () => {
+  const injectionPoints = (source: string) => {
+    const { outputText } = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2017, module: ts.ModuleKind.ESNext, removeComments: true },
+    });
+    return outputText.match(/self\.__SW_MANIFEST/g) ?? [];
+  };
+
+  it("appears exactly once in the compiled worker", () => {
+    expect(injectionPoints(readFileSync("src/app/sw.ts", "utf8"))).toHaveLength(1);
+  });
+
+  it("appears exactly once in the documented recovery worker", () => {
+    const snippet = /```ts\n([\s\S]*?)```/.exec(readFileSync("docs/service-worker.md", "utf8"));
+    expect(injectionPoints(snippet?.[1] ?? "")).toHaveLength(1);
   });
 });
