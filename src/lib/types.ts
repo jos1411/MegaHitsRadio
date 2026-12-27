@@ -6,6 +6,16 @@ export interface NowPlayingData {
   isLive: boolean;
   liveDJName: string | null;
   listeners: number;
+  /** Recently played songs; absent when the data came from `/api/now-playing`. */
+  history?: TrackHistoryEntry[];
+}
+
+export interface TrackHistoryEntry {
+  title: string;
+  artist: string;
+  artwork: string;
+  /** Unix seconds. */
+  playedAt: number;
 }
 
 export interface ScheduleEntry {
